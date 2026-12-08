@@ -1,6 +1,6 @@
 # TurboGemini360
 
-A **100% local AI computer-use & personal-context agent** powered by [Ollama](https://ollama.com). Share your screen with a local LLM so it can autonomously search your **Gmail** for updates, read your **browser history & bookmarks**, and control your desktop-without sending your private data to external AI clouds.
+A **100% local AI computer-use & personal-context agent** powered by [Ollama](https://ollama.com). Share your screen with a local LLM so it can autonomously search your **Gmail** for updates, read your **browser history & bookmarks**, and control your desktop without sending your private data to external AI clouds.
 
 ## Features
 

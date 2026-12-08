@@ -84,7 +84,7 @@ def _confirm_windows_action(action: str, params: dict, expected: str) -> bool:
     # Ownerless so a hung target app cannot be disabled by this prompt.
     # MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2 (No) | MB_SETFOREGROUND | MB_TOPMOST
     flags = 0x04 | 0x20 | 0x100 | 0x10000 | 0x40000
-    if user32.MessageBoxW(None, text, "TurboGemini360 - Review desktop action", flags) != 6:
+    if user32.MessageBoxW(None, text, "TurboGemini360 — Review desktop action", flags) != 6:
         return False
 
     # Give Windows a moment to reactivate the target. Never force focus.
@@ -104,7 +104,7 @@ def dashboard():
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>TurboGemini360 - Local Computer-Use AI</title>
+  <title>TurboGemini360 — Local Computer-Use AI</title>
   <style>
     body { font-family: system-ui, sans-serif; background: #0b0f19; color: #e5e7eb; margin: 0; padding: 24px; }
     .grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 20px; max-width: 1400px; margin: auto; }
@@ -119,7 +119,7 @@ def dashboard():
   </style>
 </head>
 <body>
-  <h2>TurboGemini360 - Local AI &amp; Shared Computer Dashboard</h2>
+  <h2>TurboGemini360 — Local AI &amp; Shared Computer Dashboard</h2>
   <div class="grid">
     <section class="card">
       <h3>Live Shared Screen</h3>
