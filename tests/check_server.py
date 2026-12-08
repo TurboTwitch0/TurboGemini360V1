@@ -5,6 +5,7 @@ import importlib.util
 import sys
 import types
 from pathlib import Path
+from html.parser import HTMLParser
 from unittest.mock import AsyncMock, Mock, patch
 
 from pydantic import ValidationError
@@ -54,16 +55,17 @@ exceptions = {name: type(name, (Exception,), {}) for name in
               ("ConnectError", "TimeoutException", "HTTPStatusError")}
 module("httpx", **exceptions)
 module("fastapi", FastAPI=App, HTTPException=HTTPError, Request=object)
-module("fastapi.responses", HTMLResponse=Response, JSONResponse=Response, StreamingResponse=Response)
+module("fastapi.responses", HTMLResponse=Response, JSONResponse=Response, StreamingResponse=Response, Response=Response)
 module("testpkg", __path__=[])
 module("testpkg.agent", DEFAULT_MODEL='qwen2.5vl:3b', run_local_agent=AsyncMock())
 module("testpkg.browser_context", get_browser_bookmarks=Mock(), get_browser_history=Mock())
 module("testpkg.computer_use", capture_screen_jpeg=Mock(return_value=b'jpeg'))
 module("testpkg.gmail_sync", fetch_gmail_updates=Mock())
+module("testpkg.model_readiness", check_model_readiness=AsyncMock())
 spec = importlib.util.spec_from_file_location("testpkg.server", src)
 server = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(server)
-assert {'/', '/api/task', '/screen.mjpeg', '/api/gmail', '/api/history', '/api/bookmarks'}.issubset(server.app.routes)
+assert {'/', '/api/task', '/screen.mjpeg', '/api/screen.jpg', '/api/model-status', '/api/gmail', '/api/history', '/api/bookmarks'}.issubset(server.app.routes)
 schema = server.TaskRequest(prompt="do thing")
 assert schema.require_approval is True
 try:
@@ -72,9 +74,36 @@ try:
 except ValidationError:
     pass
 html = server.dashboard()
-script = html.split("<script>")[1].split("</script>")[0]
-assert 'value="qwen2.5vl:3b"' in html and "confirmAction.checked = true" in script
-assert 'src="/screen.mjpeg"' in html and '__DEFAULT_MODEL__' not in html
+class DashboardElements(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.controls = {}
+        self.sources = []
+
+    def handle_starttag(self, tag, attrs):
+        attributes = dict(attrs)
+        if 'id' in attributes:
+            self.controls[attributes['id']] = attributes
+        if 'src' in attributes:
+            self.sources.append(attributes['src'])
+
+
+elements = DashboardElements()
+elements.feed(html)
+assert elements.controls['model']['value'] == server.DEFAULT_MODEL
+assert 'checked' in elements.controls['confirm']
+assert {'run', 'cancel', 'preview-toggle', 'check-model'}.issubset(elements.controls)
+assert '/screen.mjpeg' not in elements.sources and '/api/screen.jpg' not in elements.sources
+assert '__DEFAULT_MODEL__' not in html
+server.capture_screen_jpeg.assert_not_called()
+assert server.screen_frame().content == b'jpeg'
+server.capture_screen_jpeg.assert_called_once_with()
+with patch.object(server, 'capture_screen_jpeg', side_effect=OSError('Capture denied')):
+    try:
+        server.screen_frame()
+        raise AssertionError('Expected a screen capture error')
+    except HTTPError as exc:
+        assert exc.status_code == 503
 assert next(server.stream_screen().content) == b"--frame\r\nContent-Type: image/jpeg\r\n\r\njpeg\r\n"
 server.api_gmail("filter")
 server.fetch_gmail_updates.assert_called_once_with(query="filter")
@@ -96,6 +125,9 @@ def req(host="127.0.0.1", headers=None, path="/api/task", method="POST", peer="1
 
 
 async def checks():
+    server.check_model_readiness.return_value = {"status": "ready", "model": "fixture-vision", "message": "Ready"}
+    assert (await server.model_status("fixture-vision"))["status"] == "ready"
+    server.check_model_readiness.assert_awaited_once_with("fixture-vision")
     local = req()
     next_req = AsyncMock(return_value=Response("ok"))
     assert (await server.local_dashboard(local, next_req)).status_code == 200

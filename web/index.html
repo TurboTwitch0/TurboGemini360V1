@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101119">
+  <meta name="description" content="Preview a screen in this tab and prepare a task for the TurboGemini360 local agent.">
+  <title>Agent workspace · TurboGemini360</title>
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./studio.css">
+  <script src="./studio.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></symbol>
+    <symbol id="compose" viewBox="0 0 24 24"><path d="M12 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M11 15l1-4 8-8 2 2-8 8-3 2Z"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M3 4h6a4 4 0 0 1 3 2 4 4 0 0 1 3-2h6v15h-6a4 4 0 0 0-3 2 4 4 0 0 0-3-2H3Z"/><path d="M12 6v15"/></symbol>
+    <symbol id="terminal" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="2.5"/><path d="m6 9 3 3-3 3m6 0h5"/></symbol>
+    <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .95a11.05 11.05 0 0 0-3.49 21.54c.55.1.75-.24.75-.53v-2.07c-3.06.67-3.71-1.3-3.71-1.3-.5-1.28-1.23-1.62-1.23-1.62-1-.69.08-.67.08-.67 1.11.08 1.69 1.14 1.69 1.14.99 1.69 2.59 1.2 3.22.91.1-.72.39-1.2.71-1.48-2.45-.28-5.02-1.22-5.02-5.46 0-1.21.43-2.2 1.14-2.98-.12-.28-.49-1.4.11-2.92 0 0 .93-.3 3.04 1.13a10.4 10.4 0 0 1 5.52 0c2.11-1.43 3.03-1.13 3.03-1.13.6 1.52.23 2.64.12 2.92.71.78 1.13 1.77 1.13 2.98 0 4.25-2.57 5.18-5.04 5.45.4.35.75 1.02.75 2.06v3.04c0 .29.2.64.76.53A11.05 11.05 0 0 0 12 .95Z"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4 3 7 8 9 5-2 8-5 8-9V6Z"/><path d="m8.5 12 2.4 2.4 4.7-5"/></symbol>
+    <symbol id="xmark" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/></symbol>
+  </svg>
+  <a class="skip" href="#workspace">Skip to workspace</a>
+  <header class="topbar">
+    <div class="bar-inner">
+      <a href="./" class="brand" aria-label="TurboGemini360 home"><img src="./mark.svg" alt="" width="36" height="36"><span>TurboGemini<span class="num">360</span></span></a>
+      <nav aria-label="Main navigation"><a href="#workspace" class="nav-active" aria-current="page">Workspace</a><button id="open-setup" type="button">Setup guide</button></nav>
+      <a class="repo" href="https://github.com/TurboTwitch0/TurboGemini360V1" rel="noopener noreferrer" target="_blank" aria-label="Open TurboGemini360V1 on GitHub"><svg><use href="#github"/></svg><span>GitHub</span></a>
+    </div>
+  </header>
+  <main id="workspace" tabindex="-1">
+    <div class="intro">
+      <div><h1>Agent workspace</h1><p>Preview a screen and prepare a task for your local vision agent.</p></div>
+      <a id="local-dashboard" class="button primary launch" href="http://127.0.0.1:3600/" target="_blank" rel="noopener noreferrer"><svg><use href="#terminal"/></svg><span>Open local dashboard</span></a>
+    </div>
+    <div class="panels">
+      <section class="panel view" aria-labelledby="preview-heading">
+        <div class="panel-head"><div class="title-group"><svg><use href="#monitor"/></svg><h2 id="preview-heading">Screen preview</h2></div><span id="preview-status" class="pill" role="status"><i></i><span>Idle</span></span></div>
+        <div id="stage" class="stage">
+          <span class="corner corner-a" aria-hidden="true"></span><span class="corner corner-b" aria-hidden="true"></span><span class="corner corner-c" aria-hidden="true"></span><span class="corner corner-d" aria-hidden="true"></span>
+          <div id="empty-preview" class="empty">
+            <div class="instrument" aria-hidden="true"><div class="floater rear"></div><div class="floater mid"></div><div class="floater front"><div class="pane-header"><b></b><b></b><b></b></div><div class="pane-layout"><div class="pane-side"></div><div class="pane-body"><i></i><i></i><i></i></div></div></div></div>
+            <h3>Your screen preview</h3><p>Choose a tab, window, or entire display.</p>
+            <button id="start-preview" class="button secondary" type="button"><svg><use href="#monitor"/></svg>Start preview</button>
+          </div>
+          <video id="screen-video" muted playsinline hidden aria-label="Live preview of your selected screen"></video>
+        </div>
+        <div class="stage-foot"><span class="privacy"><svg><use href="#shield"/></svg>Visible only in this tab</span><button id="stop-preview" class="button small" type="button" hidden><svg><use href="#stop"/></svg>Stop preview</button><span id="capture-meta" class="mono">00:00</span></div>
+        <p id="preview-message" class="message" role="status" hidden></p>
+      </section>
+      <section class="panel compose" aria-labelledby="brief-heading">
+        <div class="panel-head"><div class="title-group"><svg><use href="#compose"/></svg><h2 id="brief-heading">Task brief</h2></div></div>
+        <div class="composer">
+          <label for="task-brief">What should the agent do?</label>
+          <div class="input-frame"><textarea id="task-brief" placeholder="Describe the task and the result you want…" rows="5" maxlength="5000" spellcheck="true"></textarea><span id="count" class="counter mono" aria-hidden="true">0 / 5,000</span></div>
+          <h3 class="field-title">Try a prompt</h3>
+          <div class="examples"><button type="button" data-example="summarize">Summarize a page</button><button type="button" data-example="review">Review a draft</button><button type="button" data-example="compare">Compare options</button></div>
+          <div class="handoff"><button type="button" id="copy-brief" class="button copy" disabled><svg><use href="#copy"/></svg>Copy task brief</button>
+          <p id="copy-status" role="status">Paste your brief into the local dashboard to run it.</p></div>
+        </div>
+      </section>
+    </div>
+    <aside class="runtime"><span class="runtime-icon"><svg><use href="#terminal"/></svg></span><div><h2>Local runtime</h2><p>Ollama runs the vision model on your computer. Start the local dashboard to use desktop controls.</p></div><button id="runtime-setup" class="button secondary" type="button"><svg><use href="#book"/></svg>Setup guide</button></aside>
+  </main>
+  <dialog id="setup" aria-labelledby="setup-heading">
+    <div class="dialog-head"><h2 id="setup-heading">Set up the local agent</h2><button type="button" id="close-setup" class="icon-btn" aria-label="Close setup guide"><svg><use href="#xmark"/></svg></button></div>
+    <div class="dialog-body"><p>Install <a href="https://www.python.org/downloads/" target="_blank" rel="noopener noreferrer">Python 3.10 or newer</a>, <a href="https://git-scm.com/downloads" target="_blank" rel="noopener noreferrer">Git</a>, and <a href="https://ollama.com/download" target="_blank" rel="noopener noreferrer">Ollama</a> on the computer you want to use. Open Ollama before continuing.</p>
+    <label for="platform">Operating system</label><select id="platform"><option value="windows">Windows (PowerShell)</option><option value="posix">macOS / Linux</option></select>
+    <h3>Get the project</h3><pre><code>git clone https://github.com/TurboTwitch0/TurboGemini360V1.git
+cd TurboGemini360V1</code></pre>
+    <h3>Install and start</h3><pre><code id="setup-commands">py -3 -m venv .venv
+&amp; .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+ollama pull qwen2.5vl:3b
+&amp; .\.venv\Scripts\python.exe run.py</code></pre>
+    <p>Keep the terminal open, then <a href="http://127.0.0.1:3600/" target="_blank" rel="noopener noreferrer">open the local dashboard</a> on this computer. On Windows, leave per-action confirmation enabled to review proposed desktop inputs.</p></div>
+  </dialog>
+</body>
+</html>

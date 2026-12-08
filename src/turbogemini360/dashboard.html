@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#111117">
+  <title>Local workspace · TurboGemini360</title>
+  <style>
+    :root { color-scheme: dark; font-family: Inter, "Segoe UI", system-ui, sans-serif; background: #111117; color: #f6f5fb; }
+    * { box-sizing: border-box; }
+    body { margin: 0; line-height: 1.5; }
+    [hidden] { display: none !important; }
+    header { background: #14141c; border-bottom: 1px solid #34333f; }
+    nav, main { max-width: 78rem; margin: auto; padding-inline: clamp(1rem, 4vw, 3.75rem); }
+    nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4.5rem; }
+    .brand, .panel-head, .actions, .device { display: flex; align-items: center; gap: .65rem; }
+    .brand { font-size: 1.2rem; font-weight: 730; letter-spacing: -.045em; }
+    .mark { display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: .55rem; background: #aa8aff; color: #1c1331; }
+    .mark svg { width: 1.25rem; height: 1.25rem; }
+    .device, .subtle { color: #bcbbc9; font-size: .92rem; }
+    .device::before { content: ""; width: .55rem; height: .55rem; border-radius: 50%; background: #79d0b5; }
+    main { padding-block: clamp(1.75rem, 4vw, 3.75rem); }
+    h1, h2, p { margin: 0; }
+    h1 { font-size: clamp(2.1rem, 4vw, 3.5rem); line-height: 1.08; letter-spacing: -.06em; }
+    .intro { color: #c5c3d0; margin: .65rem 0 1.75rem; }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(18rem, 1fr); align-items: start; gap: 1rem; }
+    .panel { min-width: 0; padding: clamp(1rem, 2vw, 1.5rem); background: #1a1a23; border: 1px solid #373643; border-radius: 1rem; }
+    .panel-head { justify-content: space-between; flex-wrap: wrap; margin-bottom: 1.15rem; }
+    h2 { font-size: 1.22rem; letter-spacing: -.035em; }
+    button { border: 1px solid #4d4b60; border-radius: .55rem; background: #252430; color: #f6f5fb; padding: .62rem .9rem; font-family: inherit; font-size: .95rem; font-weight: 650; line-height: 1.25; cursor: pointer; }
+    button:hover:enabled { background: #353342; }
+    button.primary { background: #b69aff; color: #1e1236; border-color: #b69aff; }
+    button.primary:hover:enabled { background: #c6afff; }
+    button:disabled { opacity: .6; cursor: default; }
+    :focus-visible { outline: 3px solid #bcabff; outline-offset: 3px; }
+    .stage { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 10; overflow: hidden; border: 1px solid #3a3749; border-radius: .65rem; background-color: #12121a; background-image: radial-gradient(ellipse at center, #3429418c, transparent 72%), linear-gradient(#2e2c3a66 1px, transparent 1px), linear-gradient(90deg, #2e2c3a66 1px, transparent 1px); background-size: auto, 1.45rem 1.45rem, 1.45rem 1.45rem; }
+    .stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #101016; }
+    .screen-symbol { position: relative; width: 4.4rem; height: 3rem; border: 2px solid #ae9bca; border-radius: .52rem; background: linear-gradient(140deg,#6a568c26,#2c263933); }
+    .screen-symbol::before, .screen-symbol::after { content: ""; position: absolute; background: #ae9bca; left: 50%; transform: translateX(-50%); }
+    .screen-symbol::before { width: 2px; height: .52rem; bottom: -.56rem; }
+    .screen-symbol::after { width: 1.7rem; height: 2px; bottom: -.65rem; }
+    .screen-status { margin-top: .75rem; color: #c2bfce; font-size: .95rem; }
+    form { display: grid; gap: 1rem; }
+    .field { display: grid; gap: .4rem; color: #e3e1eb; font-weight: 600; }
+    textarea, input[type="text"] { font: inherit; font-weight: 400; width: 100%; line-height: 1.45; background: #121219; color: #f6f5fb; border: 1px solid #494656; border-radius: .55rem; padding: .65rem .8rem; }
+    textarea { resize: vertical; min-height: 6.4rem; }
+    textarea::placeholder { color: #92909f; }
+    .check { display: flex; align-items: baseline; gap: .55rem; font-weight: 600; }
+    .check input { accent-color: #b69aff; }
+    .help { margin-top: .35rem; color: #c5c1d0; font-size: .92rem; }
+    .actions { flex-wrap: wrap; }
+    .model-row { display: flex; gap: .5rem; align-items: stretch; margin-top: .4rem; }
+    .model-row input { min-width: 0; }
+    .model-row button { flex-shrink: 0; }
+    #model-status:empty { display: none; }
+    .result { margin-top: 1rem; }
+    #output { margin-top: .7rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+    #activity { padding-left: 1.6rem; margin: 1rem 0 0; }
+    #activity li { padding: .7rem .25rem; border-top: 1px solid #383642; }
+    .step-result { color: #ccc8d6; white-space: pre-wrap; overflow-wrap: anywhere; margin-top: .2rem; }
+    .verify { color: #c5b3fb; }
+    .raw { font-size: .9rem; margin-top: .5rem; color: #ccc8d6; }
+    .raw pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 16rem; overflow: auto; }
+    summary { cursor: pointer; }
+    @media (max-width: 48rem) { .workspace { grid-template-columns: 1fr; } .panel { border-radius: .8rem; } }
+    @media (max-width: 24rem) { nav { flex-wrap: wrap; padding-block: .65rem; } }
+  </style>
+</head>
+<body>
+<header>
+  <nav aria-label="Workspace identity">
+    <span class="brand"><span class="mark" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M2 3h15l-3 4H9l-5 10H1L6 7H2z" fill="currentColor"/></svg></span>TurboGemini360</span>
+    <span class="device">On this device</span>
+  </nav>
+</header>
+<main>
+  <h1>Local workspace</h1>
+  <p class="intro">Work with your desktop using a vision model running in Ollama.</p>
+  <div class="workspace">
+    <section class="panel" aria-labelledby="screen-title">
+      <div class="panel-head"><h2 id="screen-title">Screen preview</h2><button id="preview-toggle" type="button" aria-controls="preview-stage" aria-pressed="false">Start preview</button></div>
+      <div class="stage" id="preview-stage">
+        <span class="screen-symbol" aria-hidden="true"></span>
+        <img id="preview-frame" alt="Preview of this computer’s primary display" hidden>
+      </div>
+      <p id="preview-status" class="screen-status" role="status">Preview is off. Start it to see your primary display.</p>
+    </section>
+    <section class="panel" aria-labelledby="task-title">
+      <div class="panel-head"><h2 id="task-title">Desktop task</h2></div>
+      <form id="task">
+        <label class="field" for="prompt">Task<textarea id="prompt" rows="3" placeholder="Describe what you want to do on this computer." required></textarea></label>
+        <div>
+          <label class="field" for="model">Local vision model</label>
+          <div class="model-row">
+            <input id="model" type="text" value="__DEFAULT_MODEL__" spellcheck="false" required>
+            <button id="check-model" type="button" aria-controls="model-status">Check model</button>
+          </div>
+          <p class="help" id="model-status" role="status"></p>
+        </div>
+        <div>
+          <label class="check"><input id="confirm" type="checkbox" checked autocomplete="off">Confirm each desktop action</label>
+          <p class="help">Windows asks before each input. Turning this off allows automatic input for this task.</p>
+        </div>
+        <p class="help">After you select Run task, you have five seconds to bring the target window to the front. The agent reads your screen during the task, even with preview off.</p>
+        <div class="actions"><button id="run" type="submit" class="primary">Run task</button><button id="cancel" type="button" hidden>Cancel countdown</button></div>
+      </form>
+    </section>
+  </div>
+  <section class="panel result" aria-labelledby="result-title">
+    <h2 id="result-title">Task result</h2>
+    <p id="output" role="status">Your answer and steps will appear here after you run a task.</p>
+    <ol id="activity" aria-label="Task steps" hidden></ol>
+  </section>
+</main>
+<script>
+  const byId = id => document.getElementById(id);
+  const previewButton = byId('preview-toggle');
+  const preview = byId('preview-frame');
+  const previewStatus = byId('preview-status');
+  let session = null;
+  let displayedFrame = null;
+
+  function stopPreview(message) {
+    if (session) {
+      session.abort();
+      session = null;
+    }
+    preview.hidden = true;
+    preview.removeAttribute('src');
+    if (displayedFrame) URL.revokeObjectURL(displayedFrame);
+    displayedFrame = null;
+    previewButton.textContent = 'Start preview';
+    previewButton.setAttribute('aria-pressed', 'false');
+    previewStatus.textContent = message;
+  }
+
+  async function startPreview() {
+    const controller = new AbortController();
+    session = controller;
+    previewButton.textContent = 'Stop preview';
+    previewButton.setAttribute('aria-pressed', 'true');
+    previewStatus.textContent = 'Connecting to your primary display…';
+    try {
+      while (!controller.signal.aborted) {
+        const response = await fetch('/api/screen.jpg', {signal: controller.signal, cache: 'no-store'});
+        if (!response.ok) throw new Error('Screen capture failed.');
+        const frame = await response.blob();
+        if (controller.signal.aborted) return;
+        const previous = displayedFrame;
+        displayedFrame = URL.createObjectURL(frame);
+        preview.src = displayedFrame;
+        if (previous) URL.revokeObjectURL(previous);
+        await preview.decode();
+        if (controller.signal.aborted) return;
+        if (preview.hidden) {
+          preview.hidden = false;
+          previewStatus.textContent = 'Live preview of your primary display.';
+        }
+        await new Promise(resolve => setTimeout(resolve, 350));
+      }
+    } catch {
+      if (session === controller) stopPreview('Preview unavailable. Check your screen permissions and try again.');
+    }
+  }
+
+  previewButton.addEventListener('click', () => {
+    if (session) stopPreview('Preview stopped.');
+    else startPreview();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && session) stopPreview('Preview stopped while this tab was hidden.');
+  });
+
+  const form = byId('task');
+  const run = byId('run');
+  const cancel = byId('cancel');
+  const prompt = byId('prompt');
+  const model = byId('model');
+  const modelButton = byId('check-model');
+  const modelStatus = byId('model-status');
+  let pendingCheck = null;
+  const confirmAction = byId('confirm');
+  const output = byId('output');
+  const activity = byId('activity');
+  let countdown = null;
+
+  function importBrief() {
+    const fields = new URLSearchParams(location.hash.slice(1));
+    if (!fields.has('brief')) return;
+    const brief = fields.get('brief');
+    fields.delete('brief');
+    const remaining = fields.toString();
+    history.replaceState(history.state, '', location.pathname + location.search + (remaining ? '#' + remaining : ''));
+    if (!brief.trim()) return;
+    prompt.value = brief.slice(0, 5000);
+    output.textContent = brief.length > 5000
+      ? 'Draft ready for review. The first 5,000 characters were imported.'
+      : 'Draft ready for review. Select Run task when you are ready.';
+  }
+
+  importBrief();
+
+  function clearModelCheck() {
+    if (pendingCheck) pendingCheck.abort();
+    pendingCheck = null;
+    modelButton.disabled = false;
+    modelStatus.textContent = '';
+  }
+
+  model.addEventListener('input', clearModelCheck);
+  modelButton.addEventListener('click', async () => {
+    const selected = model.value.trim();
+    if (!selected) {
+      modelStatus.textContent = 'Enter the local model name first.';
+      model.focus();
+      return;
+    }
+    const controller = new AbortController();
+    pendingCheck = controller;
+    modelButton.disabled = true;
+    modelStatus.textContent = 'Checking the model in local Ollama…';
+    try {
+      const query = new URLSearchParams({model: selected});
+      const response = await fetch('/api/model-status?' + query, {signal: controller.signal});
+      if (!response.ok) throw new Error();
+      const data = await response.json();
+      if (typeof data.message !== 'string') throw new Error();
+      if (pendingCheck === controller) modelStatus.textContent = data.message;
+    } catch {
+      if (pendingCheck === controller) modelStatus.textContent = 'Model check failed. Check that the local dashboard is running.';
+    } finally {
+      if (pendingCheck === controller) {
+        pendingCheck = null;
+        modelButton.disabled = false;
+      }
+    }
+  });
+
+  function resetTask() {
+    cancel.hidden = true;
+    run.disabled = prompt.disabled = model.disabled = confirmAction.disabled = false;
+    confirmAction.checked = true;
+  }
+
+  function cancelCountdown() {
+    if (countdown === null) return;
+    clearInterval(countdown);
+    countdown = null;
+    resetTask();
+    output.textContent = 'Countdown canceled. The task did not start.';
+    run.focus();
+  }
+
+  function addText(parent, tag, value, className) {
+    const node = document.createElement(tag);
+    node.textContent = value;
+    if (className) node.className = className;
+    parent.append(node);
+    return node;
+  }
+
+  function renderStep(step) {
+    const item = document.createElement('li');
+    const titles = {
+      desktop_action: 'Desktop input',
+      search_gmail_updates: 'Search Gmail',
+      read_browser_history: 'Read browser history',
+      read_browser_bookmarks: 'Read bookmarks'
+    };
+    const title = step.tool === 'desktop_action' && step.args?.action
+      ? 'Desktop input · ' + step.args.action : (titles[step.tool] || 'Agent step');
+    addText(item, 'strong', title);
+    if (step.expected) addText(item, 'p', 'Expected change: ' + step.expected, 'step-result');
+    if (typeof step.result === 'string') addText(item, 'p', step.result, 'step-result');
+    if (Array.isArray(step.result)) {
+      const details = document.createElement('details');
+      details.className = 'raw';
+      addText(details, 'summary', 'Results (' + step.result.length + ')');
+      for (const entry of step.result) {
+        const value = typeof entry === 'string' ? entry
+          : Object.entries(entry || {}).map(([key, value]) => key + ': ' + value).join('\n');
+        addText(details, 'pre', value);
+      }
+      item.append(details);
+    }
+    if (step.verification) {
+      addText(item, 'p', 'Visual check: ' + step.verification.status + '. ' + step.verification.evidence, 'step-result verify');
+    }
+    activity.append(item);
+  }
+
+  async function runTask(task) {
+    cancel.hidden = true;
+    output.textContent = task.require_approval
+      ? 'Task running. Review each desktop action in the Windows dialog.'
+      : 'Task running with automatic desktop input.';
+    try {
+      const response = await fetch('/api/task', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(task)
+      });
+      const data = await response.json().catch(() => null);
+      if (!response.ok) {
+        throw new Error(typeof data?.detail === 'string' ? data.detail : 'Task request failed (HTTP ' + response.status + ').');
+      }
+      if (typeof data?.answer !== 'string') throw new Error('The local agent returned an unreadable response.');
+      output.textContent = data.answer;
+      if (Array.isArray(data.steps)) {
+        for (const step of data.steps) renderStep(step);
+        activity.hidden = !activity.children.length;
+      }
+    } catch (error) {
+      output.textContent = error instanceof TypeError ? 'Connection lost. Check that the local dashboard is running.' : error.message;
+    } finally {
+      resetTask();
+    }
+  }
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (run.disabled) return;
+    const task = {prompt: prompt.value.trim(), model: model.value.trim(), require_approval: confirmAction.checked};
+    if (!task.prompt || !task.model) {
+      output.textContent = 'Enter a task and a local vision model.';
+      (task.prompt ? model : prompt).focus();
+      return;
+    }
+    run.disabled = prompt.disabled = model.disabled = confirmAction.disabled = true;
+    cancel.hidden = false;
+    cancel.focus();
+    activity.replaceChildren();
+    activity.hidden = true;
+    const startAt = Date.now() + 5000;
+    function updateCountdown() {
+      const seconds = Math.ceil((startAt - Date.now()) / 1000);
+      if (seconds > 0) {
+        const message = 'Switch to the target window. Task starts in ' + seconds + (seconds === 1 ? ' second.' : ' seconds.');
+        if (output.textContent !== message) output.textContent = message;
+        return;
+      }
+      clearInterval(countdown);
+      countdown = null;
+      runTask(task);
+    }
+    countdown = setInterval(updateCountdown, 200);
+    updateCountdown();
+  });
+  cancel.addEventListener('click', cancelCountdown);
+  window.addEventListener('pagehide', () => {
+    clearModelCheck();
+    if (session) stopPreview('Preview stopped.');
+    cancelCountdown();
+  });
+</script>
+</body>
+</html>

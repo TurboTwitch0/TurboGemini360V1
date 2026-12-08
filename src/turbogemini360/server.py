@@ -5,16 +5,18 @@ import os
 import time
 from ctypes import wintypes
 from html import escape
+from pathlib import Path
 
 import httpx
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
+from fastapi.responses import HTMLResponse, JSONResponse, Response, StreamingResponse
 from pydantic import BaseModel, StrictBool
 
 from .agent import DEFAULT_MODEL, run_local_agent
 from .browser_context import get_browser_bookmarks, get_browser_history
 from .computer_use import capture_screen_jpeg
 from .gmail_sync import fetch_gmail_updates
+from .model_readiness import check_model_readiness
 
 app = FastAPI(title="TurboGemini360 Local Agent")
 desktop_lock = asyncio.Lock()
@@ -99,91 +101,22 @@ def _confirm_windows_action(action: str, params: dict, expected: str) -> bool:
 
 @app.get("/", response_class=HTMLResponse)
 def dashboard():
-    return """<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>TurboGemini360 — Local Computer-Use AI</title>
-  <style>
-    body { font-family: system-ui, sans-serif; background: #0b0f19; color: #e5e7eb; margin: 0; padding: 24px; }
-    .grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 20px; max-width: 1400px; margin: auto; }
-    .card { background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 16px; }
-    img { width: 100%; border-radius: 8px; border: 1px solid #374151; box-sizing: border-box; }
-    label { display: block; margin-top: 12px; }
-    textarea, input[type=text] { width: 100%; background: #030712; color: #f9fafb; border: 1px solid #374151; border-radius: 8px; padding: 10px; box-sizing: border-box; }
-    button { margin-top: 10px; background: #2563eb; color: #fff; border: 0; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; }
-    button:disabled { opacity: .6; cursor: default; }
-    pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #030712; padding: 12px; border-radius: 8px; max-height: 360px; overflow: auto; font-size: 13px; }
-    @media (max-width: 760px) { .grid { grid-template-columns: minmax(0, 1fr); } }
-  </style>
-</head>
-<body>
-  <h2>TurboGemini360 — Local AI &amp; Shared Computer Dashboard</h2>
-  <div class="grid">
-    <section class="card">
-      <h3>Live Shared Screen</h3>
-      <img src="/screen.mjpeg" alt="Live view of the primary screen">
-    </section>
-    <section class="card">
-      <h3>Run Local Agent (Ollama)</h3>
-      <form id="task">
-        <label for="model">Local vision model</label>
-        <input id="model" type="text" value="__DEFAULT_MODEL__" required>
-        <label for="prompt">Task</label>
-        <textarea id="prompt" rows="4" required></textarea>
-        <label><input id="confirm" type="checkbox" checked autocomplete="off"> Confirm each desktop action</label>
-        <p>Clear the checkbox to run this task automatically. After selecting Run, you have five seconds to bring the target app to the front on the primary screen.</p>
-        <button id="run" type="submit">Run task</button>
-      </form>
-      <h4>Output</h4>
-      <pre id="output" aria-live="polite">Ready.</pre>
-    </section>
-  </div>
-  <script>
-    const form = document.getElementById('task');
-    const button = document.getElementById('run');
-    const confirmAction = document.getElementById('confirm');
-    const output = document.getElementById('output');
-    form.addEventListener('submit', async event => {
-      event.preventDefault();
-      if (button.disabled) return;
-      const task = {
-        prompt: document.getElementById('prompt').value.trim(),
-        model: document.getElementById('model').value.trim(),
-        require_approval: confirmAction.checked
-      };
-      if (!task.prompt || !task.model) {
-        output.textContent = 'Enter a task and a local vision model.';
-        return;
-      }
-      button.disabled = confirmAction.disabled = true;
-      try {
-        const startAt = Date.now() + 5000;
-        while (Date.now() < startAt) {
-          const remaining = Math.ceil((startAt - Date.now()) / 1000);
-          output.textContent = 'Switch to the target app. Capture starts in ' + remaining + ' s.';
-          await new Promise(resolve => setTimeout(resolve, 250));
-        }
-        output.textContent = task.require_approval
-          ? 'Running. Review each desktop action in the Windows dialog.'
-          : 'Running with automatic desktop actions for this task.';
-        const res = await fetch('/api/task', {
-          method: 'POST', headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify(task)
-        });
-        const data = await res.json();
-        output.textContent = JSON.stringify(res.ok ? data : data.detail, null, 2);
-      } catch (err) {
-        output.textContent = String(err);
-      } finally {
-        confirmAction.checked = true;
-        button.disabled = confirmAction.disabled = false;
-      }
-    });
-  </script>
-</body>
-</html>""".replace("__DEFAULT_MODEL__", escape(DEFAULT_MODEL, quote=True))
+    template = Path(__file__).with_name("dashboard.html").read_text(encoding="utf-8")
+    return template.replace("__DEFAULT_MODEL__", escape(DEFAULT_MODEL, quote=True))
+
+
+@app.get("/api/screen.jpg", response_class=Response)
+def screen_frame():
+    try:
+        image = capture_screen_jpeg()
+    except Exception as exc:
+        raise HTTPException(503, "Cannot capture the primary screen. Check screen access on this device.") from exc
+    return Response(content=image, media_type="image/jpeg")
+
+
+@app.get("/api/model-status")
+async def model_status(model: str = DEFAULT_MODEL):
+    return await check_model_readiness(model)
 
 
 @app.get("/screen.mjpeg")

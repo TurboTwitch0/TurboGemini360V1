@@ -111,13 +111,17 @@ def _local_url() -> httpx.URL:
     return url
 
 
+class LocalModelMissing(ValueError):
+    """Ollama has no installed model with the requested name."""
+
+
 async def _check_model(client: httpx.AsyncClient, model: str) -> None:
     if (not re.fullmatch(r"(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+(?::[A-Za-z0-9_.-]+)?", model)
             or model.lower().endswith((":cloud", "-cloud"))):
         raise ValueError("Select a downloaded local vision model.")
     response = await client.post("/api/show", json={"model": model})
     if response.status_code == 404:
-        raise ValueError(f"Model {model!r} is not available in local Ollama. Pull it first.")
+        raise LocalModelMissing(f"Model {model!r} is not available in local Ollama. Pull it first.")
     response.raise_for_status()
     info = response.json()
     if info.get("remote_model") or info.get("remote_host"):
