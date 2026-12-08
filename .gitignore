@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+credentials.json
+token.json
+*.db
+*.sqlite
+.DS_Store
